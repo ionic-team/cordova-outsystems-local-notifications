@@ -284,7 +284,7 @@ class LocalNotificationManager(
             // still-future `at`, so the interval below is always positive.
             if (schedule.isRepeating()) {
                 val interval = at.time - Date().time
-                alarmManager.setRepeating(AlarmManager.RTC, at.time, interval, pendingIntent)
+                alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, at.time, interval, pendingIntent)
             } else {
                 setExactIfPossible(alarmManager, request, at.time, pendingIntent)
             }
@@ -296,7 +296,7 @@ class LocalNotificationManager(
             val everyInterval = schedule.everyInterval
             if (everyInterval != null) {
                 val startTime = Date().time + everyInterval
-                alarmManager.setRepeating(AlarmManager.RTC, startTime, everyInterval, pendingIntent)
+                alarmManager.setRepeating(AlarmManager.RTC_WAKEUP, startTime, everyInterval, pendingIntent)
             }
             return
         }
@@ -319,6 +319,9 @@ class LocalNotificationManager(
         pendingIntent: PendingIntent
     ) {
         val schedule = localNotification.schedule ?: return
+        // Always use RTC_WAKEUP so the notification is delivered on time while the device is asleep.
+        // A non-wakeup alarm (RTC) is held until the device next wakes up for another reason.
+        // `allowWhileIdle` only decides whether the alarm may also fire while in Doze.
         val useExact = localNotification.isExactNotification && canScheduleExactAlarms(alarmManager)
         if (localNotification.isExactNotification && !useExact) {
             Log.w(LOG_TAG, "Exact alarms not allowed in user settings. Notification scheduled with non-exact alarm.")
@@ -327,13 +330,13 @@ class LocalNotificationManager(
             if (schedule.allowWhileIdle()) {
                 alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pendingIntent)
             } else {
-                alarmManager.setExact(AlarmManager.RTC, trigger, pendingIntent)
+                alarmManager.setExact(AlarmManager.RTC_WAKEUP, trigger, pendingIntent)
             }
         } else {
             if (schedule.allowWhileIdle()) {
                 alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pendingIntent)
             } else {
-                alarmManager.set(AlarmManager.RTC, trigger, pendingIntent)
+                alarmManager.set(AlarmManager.RTC_WAKEUP, trigger, pendingIntent)
             }
         }
     }

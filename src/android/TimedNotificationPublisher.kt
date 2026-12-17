@@ -61,14 +61,23 @@ class TimedNotificationPublisher : BroadcastReceiver() {
         val pendingIntent = PendingIntent.getBroadcast(context, id, clone, flags)
         val storedNotification = NotificationStorage(context).getSavedNotificationAsJSObject(id.toString())
         val wantsExact = storedNotification?.optBoolean("isExactNotification", true) ?: true
+        val allowWhileIdle = storedNotification?.optJSONObject("schedule")?.optBoolean("allowWhileIdle", false) ?: false
         val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
         if (wantsExact && canExact) {
-            alarmManager.setExact(AlarmManager.RTC, trigger, pendingIntent)
+            if (allowWhileIdle) {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pendingIntent)
+            } else {
+                alarmManager.setExact(AlarmManager.RTC_WAKEUP, trigger, pendingIntent)
+            }
         } else {
             if (wantsExact) {
                 Log.w(LOG_TAG, "Exact alarms not allowed in user settings. Notification scheduled with non-exact alarm.")
             }
-            alarmManager.set(AlarmManager.RTC, trigger, pendingIntent)
+            if (allowWhileIdle) {
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pendingIntent)
+            } else {
+                alarmManager.set(AlarmManager.RTC_WAKEUP, trigger, pendingIntent)
+            }
         }
         val sdf = SimpleDateFormat("yyyy/MM/dd HH:mm:ss")
         Log.d(LOG_TAG, "notification " + id + " will next fire at " + sdf.format(Date(trigger)))

@@ -45,6 +45,16 @@ effect on `update()`, matching the legacy plugin). A `schedule()` call that
 falls back to inexact (permission denied, not mandatory) returns a non-fatal
 `warning`; `update()` never does, also matching the legacy plugin.
 
+On Android, scheduled notifications use wake-up alarms, so they are delivered on
+time while the device is asleep with the screen off. `schedule.allowWhileIdle`
+only controls whether a notification can also fire during Doze; without it, a
+notification can still be deferred until a Doze maintenance window.
+
+Repeating schedules (`schedule.every`, and `schedule.at` with `repeats`) are
+best-effort in Doze. On Android they use inexact repeating alarms, which are not
+affected by `allowWhileIdle`, so they can be deferred until a Doze maintenance
+window.
+
 ### Permissions
 
 Permissions are **implicit**: `schedule` / `update` request the notification
