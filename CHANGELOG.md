@@ -1,3 +1,10 @@
+## [1.0.2](https://github.com/ionic-team/cordova-outsystems-local-notifications/compare/1.0.1...1.0.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **android:** deliver scheduled notifications while the device is asleep ([#3](https://github.com/ionic-team/cordova-outsystems-local-notifications/issues/3)) ([c4d887f](https://github.com/ionic-team/cordova-outsystems-local-notifications/commit/c4d887f7034450bcc0f808ebe43ffecfdd3add5a))
+
 ## [1.0.1](https://github.com/ionic-team/cordova-outsystems-local-notifications/compare/1.0.0...1.0.1) (2026-08-14)
 
 
